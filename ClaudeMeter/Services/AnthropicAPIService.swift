@@ -48,10 +48,17 @@ class AnthropicAPIService {
     /// Makes a minimal API request to retrieve usage headers
     func fetchUsageData() async throws -> UsageData {
         let token: String
-        do {
-            token = try keychainService.readOAuthToken()
-        } catch {
-            throw APIError.tokenNotFound
+
+        // Try app's stored token first (for sandboxed/App Store version)
+        if let storedToken = try? TokenStorage.shared.readToken() {
+            token = storedToken
+        } else {
+            // Fall back to Claude Code keychain (for debug/non-sandboxed)
+            do {
+                token = try keychainService.readOAuthToken()
+            } catch {
+                throw APIError.tokenNotFound
+            }
         }
 
         var request = URLRequest(url: apiURL)

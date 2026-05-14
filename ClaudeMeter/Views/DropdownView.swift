@@ -4,8 +4,20 @@ import SwiftUI
 struct DropdownView: View {
 
     @EnvironmentObject var appState: AppState
+    @State private var showingSettings: Bool = false
 
     var body: some View {
+        Group {
+            if !appState.isSetupComplete {
+                SetupView()
+                    .environmentObject(appState)
+            } else {
+                mainView
+            }
+        }
+    }
+
+    private var mainView: some View {
         VStack(alignment: .leading, spacing: 12) {
             // Header
             headerSection
@@ -13,12 +25,14 @@ struct DropdownView: View {
             Divider()
 
             // Main content
-            if !appState.isSetupComplete {
-                setupRequiredSection
-            } else if let usage = appState.pollingManager.usageData {
-                usageSection(usage)
-            } else if appState.pollingManager.error != nil {
-                errorSection
+            if let pollingManager = appState.pollingManager {
+                if let usage = pollingManager.usageData {
+                    usageSection(usage)
+                } else if pollingManager.error != nil {
+                    errorSection
+                } else {
+                    loadingSection
+                }
             } else {
                 loadingSection
             }
@@ -44,17 +58,39 @@ struct DropdownView: View {
                 Text("ClaudeMeter")
                     .font(.headline)
 
-                Text("Claude \(appState.subscriptionType.capitalized)")
+                Text("Claude \(appState.subscriptionType)")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
 
             Spacer()
 
-            if appState.pollingManager.isLoading {
+            if appState.pollingManager?.isLoading == true {
                 ProgressView()
                     .scaleEffect(0.7)
             }
+
+            // Settings button
+            Menu {
+                Button {
+                    appState.resetSetup()
+                } label: {
+                    Label("Change Token", systemImage: "key")
+                }
+
+                Divider()
+
+                Button {
+                    NSApplication.shared.terminate(nil)
+                } label: {
+                    Label("Quit ClaudeMeter", systemImage: "xmark.circle")
+                }
+            } label: {
+                Image(systemName: "gearshape")
+                    .foregroundColor(.secondary)
+            }
+            .menuStyle(.borderlessButton)
+            .frame(width: 20)
         }
     }
 
@@ -91,45 +127,13 @@ struct DropdownView: View {
             }
 
             // Last updated
-            if let lastFetch = appState.pollingManager.lastSuccessfulFetch {
+            if let lastFetch = appState.pollingManager?.lastSuccessfulFetch {
                 Text("Updated \(TimeFormatter.relativeTime(from: lastFetch))")
                     .font(.caption2)
                     .foregroundColor(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
             }
         }
-    }
-
-    // MARK: - Setup Required
-
-    private var setupRequiredSection: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "key.slash")
-                .font(.largeTitle)
-                .foregroundColor(.orange)
-
-            Text("Claude Code Not Found")
-                .font(.headline)
-
-            Text("Please install Claude Code and log in with your Pro or Max subscription.")
-                .font(.caption)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-
-            if let error = appState.setupError {
-                Text(error)
-                    .font(.caption2)
-                    .foregroundColor(.red)
-                    .multilineTextAlignment(.center)
-            }
-
-            Button("Retry") {
-                appState.retrySetup()
-            }
-            .buttonStyle(.bordered)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
     }
 
     // MARK: - Error Section
@@ -140,14 +144,14 @@ struct DropdownView: View {
                 .font(.title2)
                 .foregroundColor(.red)
 
-            Text(appState.pollingManager.error?.localizedDescription ?? "Unknown error")
+            Text(appState.pollingManager?.error?.localizedDescription ?? "Unknown error")
                 .font(.caption)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
 
             Button("Retry") {
                 Task {
-                    await appState.pollingManager.refresh()
+                    await appState.pollingManager?.refresh()
                 }
             }
             .buttonStyle(.bordered)
@@ -177,22 +181,15 @@ struct DropdownView: View {
         HStack {
             Button {
                 Task {
-                    await appState.pollingManager.refresh()
+                    await appState.pollingManager?.refresh()
                 }
             } label: {
                 Label("Refresh", systemImage: "arrow.clockwise")
             }
             .buttonStyle(.borderless)
-            .disabled(appState.pollingManager.isLoading)
+            .disabled(appState.pollingManager?.isLoading == true)
 
             Spacer()
-
-            Button {
-                NSApplication.shared.terminate(nil)
-            } label: {
-                Label("Quit", systemImage: "xmark.circle")
-            }
-            .buttonStyle(.borderless)
         }
     }
 }

@@ -3,7 +3,7 @@ import SwiftUI
 /// The label displayed in the macOS menu bar
 struct MenuBarLabel: View {
 
-    @EnvironmentObject var pollingManager: PollingManager
+    @EnvironmentObject var appState: AppState
 
     var body: some View {
         HStack(spacing: 4) {
@@ -17,6 +17,14 @@ struct MenuBarLabel: View {
     }
 
     private var usageText: String {
+        guard appState.isSetupComplete else {
+            return "Setup"
+        }
+
+        guard let pollingManager = appState.pollingManager else {
+            return "..."
+        }
+
         if pollingManager.isLoading && pollingManager.usageData == nil {
             return "..."
         }
@@ -33,6 +41,14 @@ struct MenuBarLabel: View {
     }
 
     private var iconName: String {
+        guard appState.isSetupComplete else {
+            return "key"
+        }
+
+        guard let pollingManager = appState.pollingManager else {
+            return "circle.dotted"
+        }
+
         if pollingManager.error != nil && pollingManager.usageData == nil {
             return "exclamationmark.triangle"
         }
@@ -50,6 +66,14 @@ struct MenuBarLabel: View {
     }
 
     private var usageColor: Color {
+        guard appState.isSetupComplete else {
+            return .orange
+        }
+
+        guard let pollingManager = appState.pollingManager else {
+            return .secondary
+        }
+
         if pollingManager.error != nil && pollingManager.usageData == nil {
             return .red
         }
@@ -68,6 +92,6 @@ struct MenuBarLabel: View {
 
 #Preview {
     MenuBarLabel()
-        .environmentObject(PollingManager())
+        .environmentObject(AppState.shared)
         .padding()
 }

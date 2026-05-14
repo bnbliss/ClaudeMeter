@@ -11,7 +11,7 @@ struct ClaudeMeterApp: App {
                 .environmentObject(appState)
         } label: {
             MenuBarLabel()
-                .environmentObject(appState.pollingManager)
+                .environmentObject(appState)
         }
         .menuBarExtraStyle(.window)
     }
