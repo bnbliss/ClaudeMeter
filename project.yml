@@ -27,8 +27,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.bnbliss.claudemeter
         INFOPLIST_FILE: ClaudeMeter/Resources/Info.plist
         CODE_SIGN_ENTITLEMENTS: ClaudeMeter/ClaudeMeter.entitlements
-        ENABLE_HARDENED_RUNTIME: NO
-        CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+        ENABLE_HARDENED_RUNTIME: YES
         LD_RUNPATH_SEARCH_PATHS:
           - $(inherited)
           - "@executable_path/../Frameworks"
