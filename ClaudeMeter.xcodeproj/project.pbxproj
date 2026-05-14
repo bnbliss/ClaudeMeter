@@ -12,6 +12,7 @@
 		18B967AB3B15EC84A33B82AC /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DADDE4A68B5E03294DAD49C /* AppState.swift */; };
 		3C98CF47C6643D08B9087CFB /* TokenStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB3EC0090778D4C58ADD2F37 /* TokenStorage.swift */; };
 		3E12AAD89455A17A445CCAA0 /* TimeFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 532D90B70F9A1DA9B6C28714 /* TimeFormatter.swift */; };
+		834C27103A0FE9399BCAB72E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA974F978053AF0E21912445 /* Assets.xcassets */; };
 		89E237AF98BF5DE694F950FC /* ClaudeMeterApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48181134F280608665A6EE78 /* ClaudeMeterApp.swift */; };
 		8A5AB52DC51703E5C3BB7145 /* PollingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B4CB1B8EDC1AD111C1BE2C6 /* PollingManager.swift */; };
 		A6C25028CFA775B2F3929078 /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F653E1DF135BF39E6D339BA7 /* SetupView.swift */; };
@@ -36,6 +37,7 @@
 		83F33ED06A70DB0114CD4C4C /* AnthropicAPIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnthropicAPIService.swift; sourceTree = "<group>"; };
 		8DADDE4A68B5E03294DAD49C /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		AA0D3F338A380F70400CE6B1 /* UsageRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageRowView.swift; sourceTree = "<group>"; };
+		AA974F978053AF0E21912445 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DB3EC0090778D4C58ADD2F37 /* TokenStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenStorage.swift; sourceTree = "<group>"; };
 		F653E1DF135BF39E6D339BA7 /* SetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
 		F6618D5C5B27A22D2756C3B5 /* UsageData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageData.swift; sourceTree = "<group>"; };
@@ -115,6 +117,7 @@
 		FDF5D771596BED41F732FAFC /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				AA974F978053AF0E21912445 /* Assets.xcassets */,
 				04FF4A86673A8D450B069C48 /* Info.plist */,
 			);
 			path = Resources;
@@ -128,6 +131,7 @@
 			buildConfigurationList = DC06EBEC9FE1CDEE4E36C305 /* Build configuration list for PBXNativeTarget "ClaudeMeter" */;
 			buildPhases = (
 				3DD1255A9DBD30BAB485CD8F /* Sources */,
+				E3ACD70A0C364BE15F235401 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -173,6 +177,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E3ACD70A0C364BE15F235401 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				834C27103A0FE9399BCAB72E /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		3DD1255A9DBD30BAB485CD8F /* Sources */ = {
