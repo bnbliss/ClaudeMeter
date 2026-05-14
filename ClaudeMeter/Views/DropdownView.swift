@@ -1,10 +1,14 @@
 import SwiftUI
+import Combine
 
 /// The dropdown panel shown when clicking the menu bar icon
 struct DropdownView: View {
 
     @EnvironmentObject var appState: AppState
-    @State private var showingSettings: Bool = false
+    @State private var usageData: UsageData?
+    @State private var isLoading: Bool = false
+    @State private var error: APIError?
+    @State private var lastFetch: Date?
 
     var body: some View {
         Group {
@@ -15,6 +19,22 @@ struct DropdownView: View {
                 mainView
             }
         }
+        .onReceive(pollingPublisher) { data in
+            self.usageData = data.usage
+            self.isLoading = data.isLoading
+            self.error = data.error
+            self.lastFetch = data.lastFetch
+        }
+    }
+
+    private var pollingPublisher: AnyPublisher<(usage: UsageData?, isLoading: Bool, error: APIError?, lastFetch: Date?), Never> {
+        guard let pm = appState.pollingManager else {
+            return Just((nil, false, nil, nil)).eraseToAnyPublisher()
+        }
+        return pm.$usageData
+            .combineLatest(pm.$isLoading, pm.$error, pm.$lastSuccessfulFetch)
+            .map { (usage: $0, isLoading: $1, error: $2, lastFetch: $3) }
+            .eraseToAnyPublisher()
     }
 
     private var mainView: some View {
@@ -25,14 +45,10 @@ struct DropdownView: View {
             Divider()
 
             // Main content
-            if let pollingManager = appState.pollingManager {
-                if let usage = pollingManager.usageData {
-                    usageSection(usage)
-                } else if pollingManager.error != nil {
-                    errorSection
-                } else {
-                    loadingSection
-                }
+            if let usage = usageData {
+                usageSection(usage)
+            } else if error != nil {
+                errorSection
             } else {
                 loadingSection
             }
@@ -65,7 +81,7 @@ struct DropdownView: View {
 
             Spacer()
 
-            if appState.pollingManager?.isLoading == true {
+            if isLoading {
                 ProgressView()
                     .scaleEffect(0.7)
             }
@@ -127,7 +143,7 @@ struct DropdownView: View {
             }
 
             // Last updated
-            if let lastFetch = appState.pollingManager?.lastSuccessfulFetch {
+            if let lastFetch = lastFetch {
                 Text("Updated \(TimeFormatter.relativeTime(from: lastFetch))")
                     .font(.caption2)
                     .foregroundColor(.secondary)
@@ -144,7 +160,7 @@ struct DropdownView: View {
                 .font(.title2)
                 .foregroundColor(.red)
 
-            Text(appState.pollingManager?.error?.localizedDescription ?? "Unknown error")
+            Text(error?.localizedDescription ?? "Unknown error")
                 .font(.caption)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
@@ -187,7 +203,7 @@ struct DropdownView: View {
                 Label("Refresh", systemImage: "arrow.clockwise")
             }
             .buttonStyle(.borderless)
-            .disabled(appState.pollingManager?.isLoading == true)
+            .disabled(isLoading)
 
             Spacer()
         }
