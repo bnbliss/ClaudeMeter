@@ -10,10 +10,8 @@ struct SetupView: View {
     @State private var errorMessage: String = ""
     @State private var commandCopied: Bool = false
 
-    // Command that extracts token and copies to clipboard
-    private let extractCommand = """
-    security find-generic-password -s "Claude Code-credentials" -w | python3 -c "import sys,json; print(json.load(sys.stdin)['claudeAiOauth']['accessToken'])" | tr -d '\\n' | pbcopy && echo "✅ Token copied to clipboard!"
-    """
+    // Simpler command that outputs token (user can triple-click to select all)
+    private let extractCommand = "security find-generic-password -s 'Claude Code-credentials' -w | python3 -c 'import sys,json;t=json.load(sys.stdin);print(t[\"claudeAiOauth\"][\"accessToken\"])'"
 
     var body: some View {
         VStack(spacing: 16) {
@@ -50,7 +48,7 @@ struct SetupView: View {
                 }
                 .buttonStyle(.borderedProminent)
 
-                Text("Opens Terminal with command copied. Paste (⌘V) and press Enter.")
+                Text("Paste (⌘V) in Terminal, press Enter. Select the token output and copy (⌘C).")
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }

@@ -18,25 +18,24 @@ class AppState: ObservableObject {
 
     /// Check if token is configured
     private func checkSetup() {
-        // Check if we have a stored token
+        // First, try reading directly from Claude Code's keychain (works when not sandboxed)
+        do {
+            _ = try KeychainService.shared.readOAuthToken()
+            isSetupComplete = true
+            setupError = nil
+            startPolling()
+            return
+        } catch {
+            // Claude Code not installed or not logged in - fall through
+        }
+
+        // Next, check if we have a manually stored token
         if TokenStorage.shared.hasToken() {
             isSetupComplete = true
             setupError = nil
             startPolling()
         } else {
-            // Try legacy method (reading from Claude Code keychain) for non-sandboxed builds
-            #if DEBUG
-            do {
-                _ = try KeychainService.shared.readOAuthToken()
-                isSetupComplete = true
-                setupError = nil
-                startPolling()
-                return
-            } catch {
-                // Fall through to setup required
-            }
-            #endif
-
+            // No token available - show setup
             isSetupComplete = false
         }
     }

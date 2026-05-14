@@ -49,16 +49,14 @@ class AnthropicAPIService {
     func fetchUsageData() async throws -> UsageData {
         let token: String
 
-        // Try app's stored token first (for sandboxed/App Store version)
-        if let storedToken = try? TokenStorage.shared.readToken() {
+        // Try Claude Code keychain first (automatic - works when not sandboxed)
+        if let claudeToken = try? keychainService.readOAuthToken() {
+            token = claudeToken
+        } else if let storedToken = try? TokenStorage.shared.readToken() {
+            // Fall back to manually stored token
             token = storedToken
         } else {
-            // Fall back to Claude Code keychain (for debug/non-sandboxed)
-            do {
-                token = try keychainService.readOAuthToken()
-            } catch {
-                throw APIError.tokenNotFound
-            }
+            throw APIError.tokenNotFound
         }
 
         var request = URLRequest(url: apiURL)

@@ -1,9 +1,13 @@
 import SwiftUI
+import Combine
 
 /// The label displayed in the macOS menu bar
 struct MenuBarLabel: View {
 
     @EnvironmentObject var appState: AppState
+    @State private var usageData: UsageData?
+    @State private var isLoading: Bool = false
+    @State private var hasError: Bool = false
 
     var body: some View {
         HStack(spacing: 4) {
@@ -14,6 +18,21 @@ struct MenuBarLabel: View {
                 .font(.system(size: 12, weight: .medium, design: .monospaced))
         }
         .foregroundColor(usageColor)
+        .onReceive(pollingPublisher) { data in
+            self.usageData = data.usage
+            self.isLoading = data.isLoading
+            self.hasError = data.hasError
+        }
+    }
+
+    private var pollingPublisher: AnyPublisher<(usage: UsageData?, isLoading: Bool, hasError: Bool), Never> {
+        guard let pm = appState.pollingManager else {
+            return Just((nil, false, false)).eraseToAnyPublisher()
+        }
+        return pm.$usageData
+            .combineLatest(pm.$isLoading, pm.$error)
+            .map { (usage: $0, isLoading: $1, hasError: $2 != nil) }
+            .eraseToAnyPublisher()
     }
 
     private var usageText: String {
@@ -21,19 +40,15 @@ struct MenuBarLabel: View {
             return "Setup"
         }
 
-        guard let pollingManager = appState.pollingManager else {
+        if isLoading && usageData == nil {
             return "..."
         }
 
-        if pollingManager.isLoading && pollingManager.usageData == nil {
-            return "..."
-        }
-
-        if pollingManager.error != nil && pollingManager.usageData == nil {
+        if hasError && usageData == nil {
             return "ERR"
         }
 
-        guard let usage = pollingManager.usageData else {
+        guard let usage = usageData else {
             return "--"
         }
 
@@ -45,15 +60,11 @@ struct MenuBarLabel: View {
             return "key"
         }
 
-        guard let pollingManager = appState.pollingManager else {
-            return "circle.dotted"
-        }
-
-        if pollingManager.error != nil && pollingManager.usageData == nil {
+        if hasError && usageData == nil {
             return "exclamationmark.triangle"
         }
 
-        guard let usage = pollingManager.usageData else {
+        guard let usage = usageData else {
             return "circle.dotted"
         }
 
@@ -70,15 +81,11 @@ struct MenuBarLabel: View {
             return .orange
         }
 
-        guard let pollingManager = appState.pollingManager else {
-            return .secondary
-        }
-
-        if pollingManager.error != nil && pollingManager.usageData == nil {
+        if hasError && usageData == nil {
             return .red
         }
 
-        guard let usage = pollingManager.usageData else {
+        guard let usage = usageData else {
             return .secondary
         }
 
