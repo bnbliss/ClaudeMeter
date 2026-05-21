@@ -1,99 +1,52 @@
 import SwiftUI
 import Combine
 
-/// The label displayed in the macOS menu bar
+/// The label displayed in the macOS menu bar — shows the chosen rolling metric's
+/// API-equivalent value, color-coded against the budget when one is set.
 struct MenuBarLabel: View {
 
     @EnvironmentObject var appState: AppState
-    @State private var usageData: UsageData?
-    @State private var isLoading: Bool = false
-    @State private var hasError: Bool = false
+    @ObservedObject private var settings = AppSettings.shared
+    @State private var state = MonitorState()
 
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: iconName)
                 .font(.system(size: 12))
-
-            Text(usageText)
+            Text(text)
                 .font(.system(size: 12, weight: .medium, design: .monospaced))
         }
-        .foregroundColor(usageColor)
-        .onReceive(pollingPublisher) { data in
-            self.usageData = data.usage
-            self.isLoading = data.isLoading
-            self.hasError = data.hasError
-        }
+        .foregroundColor(color)
+        .onReceive(statePublisher) { self.state = $0 }
     }
 
-    private var pollingPublisher: AnyPublisher<(usage: UsageData?, isLoading: Bool, hasError: Bool), Never> {
-        guard let pm = appState.pollingManager else {
-            return Just((nil, false, false)).eraseToAnyPublisher()
+    private var statePublisher: AnyPublisher<MonitorState, Never> {
+        guard let monitor = appState.monitor else {
+            return Just(MonitorState()).eraseToAnyPublisher()
         }
-        return pm.$usageData
-            .combineLatest(pm.$isLoading, pm.$error)
-            .map { (usage: $0, isLoading: $1, hasError: $2 != nil) }
-            .eraseToAnyPublisher()
+        return monitor.$state.eraseToAnyPublisher()
     }
 
-    private var usageText: String {
-        guard appState.isSetupComplete else {
-            return "Setup"
-        }
+    private var fraction: Double? {
+        state.rolling.budgetFraction(for: settings.menuBarMetric, monthlyBudget: settings.monthlyBudget)
+    }
 
-        if isLoading && usageData == nil {
-            return "..."
-        }
-
-        if hasError && usageData == nil {
-            return "ERR"
-        }
-
-        guard let usage = usageData else {
-            return "--"
-        }
-
-        return "\(Int(usage.sessionUtilization))%"
+    private var text: String {
+        guard appState.hasAccess else { return "Setup" }
+        guard state.hasData else { return "…" }
+        return MetricFormatter.currency(state.rolling.value(for: settings.menuBarMetric))
     }
 
     private var iconName: String {
-        guard appState.isSetupComplete else {
-            return "key"
-        }
-
-        if hasError && usageData == nil {
-            return "exclamationmark.triangle"
-        }
-
-        guard let usage = usageData else {
-            return "circle.dotted"
-        }
-
-        switch usage.status {
-        case .throttled:
-            return "exclamationmark.triangle.fill"
-        case .normal, .unknown:
-            return ColorHelper.iconForUsage(usage.sessionUtilization)
-        }
+        guard appState.hasAccess else { return "lock" }
+        if let fraction { return ColorHelper.iconForUsage(fraction * 100) }
+        return "bolt.fill"
     }
 
-    private var usageColor: Color {
-        guard appState.isSetupComplete else {
-            return .orange
-        }
-
-        if hasError && usageData == nil {
-            return .red
-        }
-
-        guard let usage = usageData else {
-            return .secondary
-        }
-
-        if usage.status == .throttled {
-            return .orange
-        }
-
-        return ColorHelper.colorForUsage(usage.sessionUtilization)
+    private var color: Color {
+        guard appState.hasAccess else { return .orange }
+        if let fraction { return ColorHelper.colorForUsage(fraction * 100) }
+        return .primary
     }
 }
 

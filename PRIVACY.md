@@ -1,32 +1,29 @@
-# Privacy Policy for ClaudeMeter
+# Privacy Policy for TokenMeter
 
-**Last Updated: May 14, 2026**
+**Last Updated: May 20, 2026**
 
 ## Overview
 
-ClaudeMeter is a macOS menu bar application that monitors your Anthropic Claude API usage. We are committed to protecting your privacy and being transparent about our data practices.
+TokenMeter is a macOS app that turns your local Claude Code logs into usage analytics. It is built to be completely private: it runs entirely on your Mac and makes no network connections.
 
 ## Data Collection
 
-### What We Collect
-ClaudeMeter does **not** collect, store, or transmit any personal data to us or any third parties.
+TokenMeter does **not** collect, store, or transmit any personal data to us or any third party. There are no analytics, advertising, or tracking services, and there is no account to create.
 
-### What Stays on Your Device
-- **API Token**: Your Anthropic API token is stored securely in the macOS Keychain on your device. It is never transmitted anywhere except to Anthropic's official API endpoints.
-- **Usage Data**: Usage statistics retrieved from the Anthropic API are displayed locally and are not stored persistently.
+## What Stays on Your Device
 
-## Third-Party Services
+- **Usage logs**: TokenMeter reads the session log files Claude Code writes inside your `~/.claude` folder. You explicitly grant read-only access to this folder using the standard macOS folder picker. TokenMeter never modifies these files.
+- **Computed analytics**: Token counts and API-equivalent value are calculated on your Mac and shown in the app. A small cache of these computed results is stored in the app's own sandbox container to speed up loading.
+- **Preferences**: Your budget, alert, and display settings are stored locally in standard macOS preferences.
+- **Widget data**: A small summary (today/week/month value and your budget) is shared with the bundled widget through a private App Group container on your device.
 
-ClaudeMeter communicates only with:
-- **Anthropic API** (api.anthropic.com): To retrieve your usage statistics using your API token.
+## Network Access
 
-We do not integrate with any analytics, advertising, or tracking services.
+TokenMeter makes **no network requests**. It does not contact Anthropic, the developer, or anyone else. The app's sandbox does not include the network entitlement.
 
-## Data Security
+## Notifications
 
-- Your API token is stored using Apple's Keychain Services, which provides hardware-level encryption on supported devices.
-- All network communication with the Anthropic API uses HTTPS encryption.
-- The app runs in a sandboxed environment as required by the Mac App Store.
+If you enable budget alerts, TokenMeter posts local notifications on your Mac. These are generated and delivered entirely on-device.
 
 ## Data Sharing
 
@@ -34,17 +31,21 @@ We do not share any data with third parties because we do not collect any data.
 
 ## Children's Privacy
 
-ClaudeMeter does not collect personal information from anyone, including children under 13.
+TokenMeter does not collect personal information from anyone, including children under 13.
+
+## Affiliation
+
+TokenMeter is an independent app and is **not affiliated with, or endorsed by, Anthropic**. "Claude" and "Claude Code" are trademarks of Anthropic.
 
 ## Changes to This Policy
 
-If we make changes to this privacy policy, we will update the "Last Updated" date above. Continued use of the app after changes constitutes acceptance of the updated policy.
+If we make changes to this privacy policy, we will update the "Last Updated" date above.
 
 ## Contact
 
-If you have questions about this privacy policy, please open an issue at:
+Questions? Please open an issue at:
 https://github.com/bnbliss/ClaudeMeter/issues
 
 ## Your Rights
 
-Since we don't collect any personal data, there is no data to access, modify, or delete. Your API token can be removed at any time by using the "Change Token" option in the app or by deleting the app.
+Since we don't collect any personal data, there is no data for us to access, modify, or delete. You can revoke TokenMeter's folder access at any time in System Settings › Privacy & Security, or by deleting the app.

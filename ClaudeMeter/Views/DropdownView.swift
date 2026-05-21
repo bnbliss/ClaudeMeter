@@ -1,65 +1,65 @@
 import SwiftUI
 import Combine
 
-/// The dropdown panel shown when clicking the menu bar icon
+/// The dropdown panel shown when clicking the menu bar icon.
 struct DropdownView: View {
 
     @EnvironmentObject var appState: AppState
-    @State private var usageData: UsageData?
-    @State private var isLoading: Bool = false
-    @State private var error: APIError?
-    @State private var lastFetch: Date?
+    @ObservedObject private var settings = AppSettings.shared
+    @Environment(\.openWindow) private var openWindow
+
+    @State private var state = MonitorState()
 
     var body: some View {
         Group {
-            if !appState.isSetupComplete {
+            if !appState.isActive {
                 SetupView()
                     .environmentObject(appState)
             } else {
                 mainView
             }
         }
-        .onReceive(pollingPublisher) { data in
-            self.usageData = data.usage
-            self.isLoading = data.isLoading
-            self.error = data.error
-            self.lastFetch = data.lastFetch
-        }
+        .onReceive(statePublisher) { self.state = $0 }
     }
 
-    private var pollingPublisher: AnyPublisher<(usage: UsageData?, isLoading: Bool, error: APIError?, lastFetch: Date?), Never> {
-        guard let pm = appState.pollingManager else {
-            return Just((nil, false, nil, nil)).eraseToAnyPublisher()
+    private var statePublisher: AnyPublisher<MonitorState, Never> {
+        guard let monitor = appState.monitor else {
+            return Just(MonitorState()).eraseToAnyPublisher()
         }
-        return pm.$usageData
-            .combineLatest(pm.$isLoading, pm.$error, pm.$lastSuccessfulFetch)
-            .map { (usage: $0, isLoading: $1, error: $2, lastFetch: $3) }
-            .eraseToAnyPublisher()
+        return monitor.$state.eraseToAnyPublisher()
     }
 
     private var mainView: some View {
         VStack(alignment: .leading, spacing: 12) {
-            // Header
             headerSection
 
-            Divider()
-
-            // Main content
-            if let usage = usageData {
-                usageSection(usage)
-            } else if error != nil {
-                errorSection
-            } else {
-                loadingSection
+            if state.isSample {
+                sampleBanner
             }
 
             Divider()
 
-            // Actions
+            if state.hasData {
+                metricsSection
+                if settings.monthlyBudget > 0 {
+                    budgetSection
+                }
+            } else {
+                loadingSection
+            }
+
+            if state.hasData, let lastUpdated = state.lastUpdated {
+                Text("Updated \(TimeFormatter.relativeTime(from: lastUpdated))")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+            }
+
+            Divider()
             actionsSection
         }
         .padding(12)
-        .frame(width: 280)
+        .frame(width: 300)
     }
 
     // MARK: - Header
@@ -71,35 +71,36 @@ struct DropdownView: View {
                 .font(.title3)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("ClaudeMeter")
+                Text("TokenMeter")
                     .font(.headline)
-
-                Text("Claude \(appState.subscriptionType)")
+                Text("Usage for Claude Code")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
 
             Spacer()
 
-            if isLoading {
-                ProgressView()
-                    .scaleEffect(0.7)
+            if state.isLoading {
+                ProgressView().scaleEffect(0.7)
             }
 
-            // Settings button
             Menu {
                 Button {
-                    appState.resetSetup()
+                    openWindow(id: SettingsWindow.id)
+                    NSApplication.shared.activate(ignoringOtherApps: true)
                 } label: {
-                    Label("Change Token", systemImage: "key")
+                    Label("Settings…", systemImage: "gearshape")
                 }
-
+                Button {
+                    appState.grantAccess()
+                } label: {
+                    Label("Change Folder…", systemImage: "folder")
+                }
                 Divider()
-
                 Button {
                     NSApplication.shared.terminate(nil)
                 } label: {
-                    Label("Quit ClaudeMeter", systemImage: "xmark.circle")
+                    Label("Quit TokenMeter", systemImage: "xmark.circle")
                 }
             } label: {
                 Image(systemName: "gearshape")
@@ -110,102 +111,129 @@ struct DropdownView: View {
         }
     }
 
-    // MARK: - Usage Section
+    // MARK: - Sample banner
 
-    private func usageSection(_ usage: UsageData) -> some View {
-        VStack(spacing: 12) {
-            UsageRowView(
-                title: "Session (5h)",
-                percentage: usage.sessionUtilization,
-                resetAt: usage.sessionResetAt
-            )
-
-            UsageRowView(
-                title: "Weekly (7d)",
-                percentage: usage.weeklyUtilization,
-                resetAt: usage.weeklyResetAt
-            )
-
-            // Status indicator for throttled state
-            if usage.status == .throttled {
-                HStack {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundColor(.orange)
-                    Text("Rate Limited")
-                        .font(.caption)
-                        .foregroundColor(.orange)
-                    Spacer()
-                }
-                .padding(.vertical, 4)
-                .padding(.horizontal, 8)
-                .background(Color.orange.opacity(0.1))
-                .cornerRadius(6)
+    private var sampleBanner: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "wand.and.stars")
+                .foregroundColor(.accentColor)
+            Text("Sample data")
+                .font(.caption)
+                .fontWeight(.medium)
+            Spacer()
+            Button("Use my usage") {
+                appState.grantAccess()
             }
+            .buttonStyle(.borderless)
+            .font(.caption2)
+        }
+        .padding(.vertical, 4)
+        .padding(.horizontal, 8)
+        .background(Color.accentColor.opacity(0.1))
+        .cornerRadius(6)
+    }
 
-            // Last updated
-            if let lastFetch = lastFetch {
-                Text("Updated \(TimeFormatter.relativeTime(from: lastFetch))")
+    // MARK: - Metrics
+
+    private var metricsSection: some View {
+        VStack(spacing: 8) {
+            metricRow(.today)
+            metricRow(.session)
+            metricRow(.week)
+            metricRow(.month)
+        }
+    }
+
+    private func metricRow(_ metric: MenuBarMetric) -> some View {
+        HStack {
+            Text(metric.label)
+                .font(.subheadline)
+            Spacer()
+            Text(MetricFormatter.tokens(state.rolling.tokens(for: metric)))
+                .font(.caption2)
+                .foregroundColor(.secondary)
+            Text(MetricFormatter.currency(state.rolling.value(for: metric)))
+                .font(.system(.subheadline, design: .monospaced))
+                .fontWeight(.semibold)
+                .frame(minWidth: 64, alignment: .trailing)
+        }
+    }
+
+    // MARK: - Budget
+
+    private var budgetSection: some View {
+        let used = state.rolling.monthValue
+        let budget = settings.monthlyBudget
+        let fraction = min(max(used / budget, 0), 1)
+        let pct = Int((used / budget * 100).rounded())
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("Monthly Budget")
+                    .font(.caption)
+                    .fontWeight(.medium)
+                Spacer()
+                Text("\(MetricFormatter.currency(used)) / \(MetricFormatter.currency(budget))")
                     .font(.caption2)
                     .foregroundColor(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .center)
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 4).fill(Color.secondary.opacity(0.2))
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(ColorHelper.colorForUsage(Double(pct)))
+                        .frame(width: max(0, geo.size.width * CGFloat(fraction)))
+                }
+            }
+            .frame(height: 8)
+            if used > budget {
+                Label("Over budget for this month", systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption2)
+                    .foregroundColor(.red)
             }
         }
     }
 
-    // MARK: - Error Section
+    // MARK: - Loading (first run)
 
-    private var errorSection: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "exclamationmark.triangle")
-                .font(.title2)
-                .foregroundColor(.red)
-
-            Text(error?.localizedDescription ?? "Unknown error")
+    private var loadingSection: some View {
+        VStack(spacing: 10) {
+            ProgressView().scaleEffect(1.2)
+            Text("Reading your history for the first time —\nthis can take a moment…")
                 .font(.caption)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
-
-            Button("Retry") {
-                Task {
-                    await appState.pollingManager?.refresh()
-                }
+            if state.total > 0 {
+                Text("Indexed \(state.indexed) of \(state.total) sessions…")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                    .monospacedDigit()
             }
-            .buttonStyle(.bordered)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
-    }
-
-    // MARK: - Loading Section
-
-    private var loadingSection: some View {
-        VStack(spacing: 12) {
-            ProgressView()
-                .scaleEffect(1.2)
-
-            Text("Loading usage data...")
-                .font(.caption)
-                .foregroundColor(.secondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)
     }
 
-    // MARK: - Actions Section
+    // MARK: - Actions
 
     private var actionsSection: some View {
         HStack {
             Button {
-                Task {
-                    await appState.pollingManager?.refresh()
-                }
+                Task { await appState.monitor?.refresh() }
             } label: {
                 Label("Refresh", systemImage: "arrow.clockwise")
             }
             .buttonStyle(.borderless)
-            .disabled(isLoading)
+            .disabled(state.isLoading)
 
             Spacer()
+
+            Button {
+                openWindow(id: DashboardWindow.id)
+                NSApplication.shared.activate(ignoringOtherApps: true)
+            } label: {
+                Label("Usage Analytics", systemImage: "chart.bar.xaxis")
+            }
+            .buttonStyle(.borderless)
         }
     }
 }

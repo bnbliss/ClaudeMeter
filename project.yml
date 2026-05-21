@@ -8,8 +8,8 @@ options:
 
 settings:
   base:
-    MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.1.0"
+    CURRENT_PROJECT_VERSION: "4"
     DEVELOPMENT_TEAM: V9M843GTVY
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.9"
@@ -22,6 +22,9 @@ targets:
       - path: ClaudeMeter
         excludes:
           - "**/.DS_Store"
+      - path: Shared
+        excludes:
+          - "**/.DS_Store"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bnbliss.claudemeter
@@ -31,6 +34,25 @@ targets:
         LD_RUNPATH_SEARCH_PATHS:
           - $(inherited)
           - "@executable_path/../Frameworks"
+    dependencies:
+      - target: TokenMeterWidget
+
+  TokenMeterWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: TokenMeterWidget
+        excludes:
+          - "**/.DS_Store"
+      - path: Shared
+        excludes:
+          - "**/.DS_Store"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bnbliss.claudemeter.widget
+        INFOPLIST_FILE: TokenMeterWidget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: TokenMeterWidget/TokenMeterWidget.entitlements
+        ENABLE_HARDENED_RUNTIME: YES
 schemes:
   ClaudeMeter:
     build:

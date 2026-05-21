@@ -1,47 +1,46 @@
-# ClaudeMeter - App Store Metadata
+# TokenMeter - App Store Metadata
 
 ## App Name
-ClaudeMeter
+TokenMeter — Usage for Claude Code
 
 ## Subtitle (30 characters max)
-Monitor Your Claude API Usage
+Usage value for Claude Code
 
 ## Category
-Utilities
+Developer Tools
 
 ## Keywords (100 characters max, comma-separated)
-claude, anthropic, api, usage, monitor, meter, ai, tokens, menu bar, developer
+tokens,usage,claude code,cost,analytics,budget,dashboard,ai,developer,menu bar,meter,llm
 
 ## Description
 
-Keep track of your Claude API usage right from your Mac's menu bar. ClaudeMeter displays your session and weekly utilization at a glance, helping you stay within your limits and avoid unexpected throttling.
+TokenMeter turns your local Claude Code logs into a usage dashboard — see how much your AI coding sessions are worth, where the tokens go, and whether you're on track against a budget. Everything is computed on your Mac. No tokens, no API keys, no network.
 
-**Key Features:**
+**See the value you're getting**
+TokenMeter reads the session logs Claude Code already writes on your Mac and calculates the API-equivalent value of your usage — what the same work would cost at Anthropic's published list prices. For Pro and Max subscribers, that's a satisfying look at how much your subscription delivers.
 
-- Live usage monitoring in your menu bar
-- Session (5-hour) and weekly utilization tracking
-- Visual progress indicators with color-coded status
-- Automatic refresh with configurable polling
-- Rate limit warnings when throttled
-- Secure token storage using macOS Keychain
-- Native macOS design with light/dark mode support
+**Understand where it goes**
+- Daily spend-value chart over 7 days, 30 days, or all time
+- Breakdowns by project, model, and git branch
+- Totals for tokens, messages, and sessions
+- A live menu-bar readout you choose: today, 5-hour session, week, or month
 
-**Perfect for:**
-- Developers using Claude API
-- Claude Pro/Team subscribers
-- Anyone who wants to monitor their AI usage
+**Stay on budget**
+- Set a monthly budget and watch month-to-date progress
+- Spend forecast: today's pace, daily average, and projected monthly value
+- Optional notifications when you approach or pass your budget
 
-ClaudeMeter reads your usage data directly from the Anthropic API, giving you accurate, real-time information about your consumption. The clean, minimal interface stays out of your way while keeping you informed.
+**Private by design**
+TokenMeter is fully local. It only reads the folder you grant it (your `~/.claude` directory), never writes to it, and makes no network connections at all. There's nothing to log in to.
 
-**Privacy First:**
-Your API token is stored securely in the macOS Keychain and never leaves your device. ClaudeMeter only communicates with Anthropic's official API endpoints.
+**Not affiliated with, or endorsed by, Anthropic.** "Claude" and "Claude Code" are trademarks of Anthropic, used here only to describe what the app works with.
 
-## What's New in Version 1.0.0
-- Initial release
-- Menu bar usage display
-- Session and weekly tracking
-- Secure Keychain storage
-- Rate limit detection
+## What's New in Version 1.1.0
+- New: Usage Analytics dashboard with charts and per-project/model/branch breakdowns
+- New: API-equivalent value of your local usage
+- New: monthly budgets, spend forecast, and threshold notifications
+- New: home-screen widget (today / week / month)
+- Now fully local — removed all network access and credential handling
 
 ## Support URL
 https://github.com/bnbliss/ClaudeMeter/issues
@@ -62,7 +61,8 @@ Free
 
 ## Screenshot Captions
 
-1. **Menu Bar View**: "Monitor Claude usage at a glance from your menu bar"
-2. **Usage Details**: "Track session and weekly utilization with visual indicators"
-3. **Setup Screen**: "Simple one-time setup with your API token"
-4. **Rate Limited**: "Get notified when you're rate limited"
+1. **Dashboard**: "See the API-equivalent value of your Claude Code usage"
+2. **Breakdowns**: "Know which projects, models, and branches spend the most"
+3. **Budget & Forecast**: "Set a monthly budget and project your spend"
+4. **Menu Bar**: "A live, glanceable readout — fully local, no login"
+5. **Widget**: "Today, this week, and this month at a glance"
