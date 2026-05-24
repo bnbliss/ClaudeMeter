@@ -123,19 +123,31 @@ struct UsageResult: Decodable {
     let workspaceId: String?
     let uncachedInputTokens: Int?
     let cacheReadInputTokens: Int?
-    let cacheCreationInputTokens: Int?
+    let cacheCreation: CacheCreation?      // nested object, per the live API
     let outputTokens: Int?
+
+    /// cache_creation is returned as a nested object split by TTL.
+    struct CacheCreation: Decodable {
+        let ephemeral5mInputTokens: Int?
+        let ephemeral1hInputTokens: Int?
+        enum CodingKeys: String, CodingKey {
+            case ephemeral5mInputTokens = "ephemeral_5m_input_tokens"
+            case ephemeral1hInputTokens = "ephemeral_1h_input_tokens"
+        }
+        var total: Int { (ephemeral5mInputTokens ?? 0) + (ephemeral1hInputTokens ?? 0) }
+    }
 
     enum CodingKeys: String, CodingKey {
         case model
         case workspaceId = "workspace_id"
         case uncachedInputTokens = "uncached_input_tokens"
         case cacheReadInputTokens = "cache_read_input_tokens"
-        case cacheCreationInputTokens = "cache_creation_input_tokens"
+        case cacheCreation = "cache_creation"
         case outputTokens = "output_tokens"
     }
 
-    var totalInput: Int { (uncachedInputTokens ?? 0) + (cacheReadInputTokens ?? 0) + (cacheCreationInputTokens ?? 0) }
+    var cacheCreationInputTokens: Int { cacheCreation?.total ?? 0 }
+    var totalInput: Int { (uncachedInputTokens ?? 0) + (cacheReadInputTokens ?? 0) + cacheCreationInputTokens }
 }
 
 // MARK: - Friendly workspace naming (workspace_id -> automation name)
