@@ -5,6 +5,7 @@ import Combine
 struct DropdownView: View {
 
     @EnvironmentObject var appState: AppState
+    @Environment(\.openWindow) private var openWindow
     @State private var usageData: UsageData?
     @State private var isLoading: Bool = false
     @State private var error: APIError?
@@ -206,6 +207,14 @@ struct DropdownView: View {
             .disabled(isLoading)
 
             Spacer()
+
+            Button {
+                openWindow(id: "cost-dashboard")
+                NSApplication.shared.activate(ignoringOtherApps: true)
+            } label: {
+                Label("Open Dashboard…", systemImage: "chart.bar.xaxis")
+            }
+            .buttonStyle(.borderless)
         }
     }
 }

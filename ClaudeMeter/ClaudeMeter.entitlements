@@ -2,8 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>com.apple.security.app-sandbox</key>
-    <true/>
+    <!-- Me-only build (pulled from the App Store): no sandbox, so the app can read
+         the Claude Code keychain token and call the Anthropic API freely. -->
     <key>com.apple.security.network.client</key>
     <true/>
 </dict>

@@ -14,5 +14,12 @@ struct ClaudeMeterApp: App {
                 .environmentObject(appState)
         }
         .menuBarExtraStyle(.window)
+
+        // Full window for API cost breakdown & analysis. Opened from the
+        // dropdown's "Open Dashboard…" via openWindow(id: "cost-dashboard").
+        Window("API Cost Dashboard", id: "cost-dashboard") {
+            DashboardView()
+        }
+        .windowResizability(.contentMinSize)
     }
 }
