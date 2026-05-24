@@ -43,10 +43,18 @@ final class CostDashboardState: ObservableObject {
         error = nil
         do {
             let (start, end) = dateRange
+            // Authoritative dollars (by model + total) from the Cost API.
             let result = try await CostReportService.shared.fetchSpend(from: start, to: end)
-            byAutomation = result.byAutomation
             byModel = result.byModel
             total = result.total
+            // Spend by automation = per-API-key estimate (your named keys; retroactive,
+            // no workspaces needed). Falls back to the cost-endpoint workspace split.
+            if let perKey = try? await CostReportService.shared.fetchSpendByAPIKey(from: start, to: end),
+               !perKey.isEmpty {
+                byAutomation = perKey
+            } else {
+                byAutomation = result.byAutomation
+            }
             lastLoaded = Date()
         } catch {
             self.error = (error as? CostAPIError)?.localizedDescription ?? error.localizedDescription

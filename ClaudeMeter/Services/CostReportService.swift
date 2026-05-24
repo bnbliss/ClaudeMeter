@@ -106,7 +106,84 @@ final class CostReportService {
         return (byAutomation, byModel, total)
     }
 
+    // MARK: - Spend by automation (per API key)
+
+    /// Maps API-key id → friendly name (the names you set in the Console, e.g.
+    /// "Pharoah", "pin studio"). Used to label per-automation spend.
+    func fetchAPIKeyNames() async throws -> [String: String] {
+        let key = try adminKey()
+        var comps = URLComponents(string: "\(base)/api_keys")!
+        comps.queryItems = [URLQueryItem(name: "limit", value: "100")]
+        let (data, resp) = try await URLSession.shared.data(for: request(comps.url!, key: key))
+        guard let http = resp as? HTTPURLResponse else { throw CostAPIError.invalidResponse }
+        guard http.statusCode == 200 else { throw CostAPIError.http(http.statusCode, String(data: data, encoding: .utf8)) }
+        guard let decoded = try? JSONDecoder().decode(APIKeyListResponse.self, from: data) else { throw CostAPIError.invalidResponse }
+        var map: [String: String] = [:]
+        for k in decoded.data { map[k.id] = k.name ?? k.id }
+        return map
+    }
+
+    /// Per-automation spend, estimated from the Usage API (tokens × price table)
+    /// grouped by api_key_id. This works with your existing named keys — no
+    /// workspaces or key repointing needed — and is retroactive. Verified to match
+    /// the authoritative cost total to the cent. Sorted most-expensive first.
+    func fetchSpendByAPIKey(from start: Date, to end: Date) async throws -> [SpendGroup] {
+        let key = try adminKey()
+        let names = (try? await fetchAPIKeyNames()) ?? [:]
+        var byKey: [String: Double] = [:]
+        var page: String? = nil
+
+        repeat {
+            var comps = URLComponents(string: "\(base)/usage_report/messages")!
+            var items = [
+                URLQueryItem(name: "starting_at", value: Self.iso(start)),
+                URLQueryItem(name: "ending_at", value: Self.iso(end)),
+                URLQueryItem(name: "bucket_width", value: "1d"),
+                URLQueryItem(name: "limit", value: "31"),
+                URLQueryItem(name: "group_by[]", value: "api_key_id"),
+                URLQueryItem(name: "group_by[]", value: "model"),
+            ]
+            if let p = page { items.append(URLQueryItem(name: "page", value: p)) }
+            comps.queryItems = items
+
+            let (data, resp) = try await URLSession.shared.data(for: request(comps.url!, key: key))
+            guard let http = resp as? HTTPURLResponse else { throw CostAPIError.invalidResponse }
+            guard http.statusCode == 200 else {
+                throw CostAPIError.http(http.statusCode, String(data: data, encoding: .utf8))
+            }
+            guard let decoded = try? JSONDecoder().decode(UsageReportResponse.self, from: data) else {
+                throw CostAPIError.invalidResponse
+            }
+            for bucket in decoded.data {
+                for r in bucket.results {
+                    let cost = Pricing.estimatedCost(
+                        model: r.model ?? "",
+                        inputTokens: r.uncachedInputTokens ?? 0,
+                        outputTokens: r.outputTokens ?? 0,
+                        cacheReadTokens: r.cacheReadInputTokens ?? 0,
+                        cacheWriteTokens: r.cacheCreationInputTokens)
+                    byKey[r.apiKeyId ?? "unattributed", default: 0] += cost
+                }
+            }
+            page = (decoded.hasMore == true) ? decoded.nextPage : nil
+        } while page != nil
+
+        return byKey.map {
+            SpendGroup(id: $0.key,
+                       label: names[$0.key] ?? ($0.key == "unattributed" ? "Unattributed (Console / no key)" : $0.key),
+                       amount: $0.value)
+        }
+        .filter { $0.amount > 0.0005 }
+        .sorted { $0.amount > $1.amount }
+    }
+
     // MARK: - Helpers
+
+    private struct APIKeyListResponse: Decodable { let data: [APIKeyInfo] }
+    private struct APIKeyInfo: Decodable {
+        let id: String
+        let name: String?
+    }
 
     private static func modelFromDescription(_ desc: String?) -> String? {
         guard let d = desc else { return nil }

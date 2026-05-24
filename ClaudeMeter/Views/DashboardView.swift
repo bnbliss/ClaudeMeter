@@ -59,9 +59,9 @@ struct DashboardView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     totalCard
-                    SpendSection(title: "Spend by automation", subtitle: "most expensive first",
-                                 groups: state.byAutomation, renamable: true)
-                    SpendSection(title: "Spend by model", subtitle: nil,
+                    SpendSection(title: "Spend by automation", subtitle: "by API key · est. · most expensive first",
+                                 groups: state.byAutomation, renamable: false)
+                    SpendSection(title: "Spend by model", subtitle: "billed",
                                  groups: state.byModel, renamable: false)
                 }
                 .padding(16)

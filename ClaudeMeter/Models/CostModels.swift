@@ -121,6 +121,7 @@ struct UsageBucket: Decodable {
 struct UsageResult: Decodable {
     let model: String?
     let workspaceId: String?
+    let apiKeyId: String?                   // present when group_by[]=api_key_id
     let uncachedInputTokens: Int?
     let cacheReadInputTokens: Int?
     let cacheCreation: CacheCreation?      // nested object, per the live API
@@ -140,6 +141,7 @@ struct UsageResult: Decodable {
     enum CodingKeys: String, CodingKey {
         case model
         case workspaceId = "workspace_id"
+        case apiKeyId = "api_key_id"
         case uncachedInputTokens = "uncached_input_tokens"
         case cacheReadInputTokens = "cache_read_input_tokens"
         case cacheCreation = "cache_creation"
