@@ -1,4 +1,4 @@
-name: ClaudeMeter
+name: Tokenly
 options:
   bundleIdPrefix: com.bnbliss
   deploymentTarget:
@@ -9,33 +9,33 @@ options:
 settings:
   base:
     MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "1"
+    CURRENT_PROJECT_VERSION: "7"
     DEVELOPMENT_TEAM: V9M843GTVY
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.9"
 
 targets:
-  ClaudeMeter:
+  Tokenly:
     type: application
     platform: macOS
     sources:
-      - path: ClaudeMeter
+      - path: Tokenly
         excludes:
           - "**/.DS_Store"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bnbliss.claudemeter
-        INFOPLIST_FILE: ClaudeMeter/Resources/Info.plist
-        CODE_SIGN_ENTITLEMENTS: ClaudeMeter/ClaudeMeter.entitlements
+        INFOPLIST_FILE: Tokenly/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Tokenly/Tokenly.entitlements
         ENABLE_HARDENED_RUNTIME: YES
         LD_RUNPATH_SEARCH_PATHS:
           - $(inherited)
           - "@executable_path/../Frameworks"
 schemes:
-  ClaudeMeter:
+  Tokenly:
     build:
       targets:
-        ClaudeMeter: all
+        Tokenly: all
     run:
       config: Debug
     profile:

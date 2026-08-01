@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Developer ID + notarized distribution (NOT Mac App Store).
+         No sandbox: the app reads the Claude Code OAuth token from another
+         app's Keychain group, which requires unsandboxed keychain access.
+         Hardened runtime is enabled via project settings (Apple requires it
+         for notarization). -->
+    <key>com.apple.security.network.client</key>
+    <true/>
+</dict>
+</plist>

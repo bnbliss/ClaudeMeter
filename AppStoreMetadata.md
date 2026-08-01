@@ -1,56 +1,59 @@
-# ClaudeMeter - App Store Metadata
+# Tokenly - App Store Metadata
 
 ## App Name
-ClaudeMeter
+Tokenly
 
 ## Subtitle (30 characters max)
-Monitor Your Claude API Usage
+Anthropic API cost & cache
 
 ## Category
-Utilities
+Developer Tools (primary), Utilities (secondary)
 
 ## Keywords (100 characters max, comma-separated)
-claude, anthropic, api, usage, monitor, meter, ai, tokens, menu bar, developer
+anthropic, api, cost, usage, cache, monitor, tokens, menu bar, developer, throttle
 
 ## Description
 
-Keep track of your Claude API usage right from your Mac's menu bar. ClaudeMeter displays your session and weekly utilization at a glance, helping you stay within your limits and avoid unexpected throttling.
+Tokenly is the only Mac menu bar monitor for the Anthropic API that doesn't just show you what you spent — it shows you how to spend less.
 
-**Key Features:**
+**Cache Advisor (unique to Tokenly):**
+Tokenly analyzes your usage report and surfaces the prompt-cache opportunities other monitors miss. See your cache hit ratio per API key, find which automations are spending the most on uncached input, and get a clear estimate of what you could save by adding cache_control to the right prompts.
 
-- Live usage monitoring in your menu bar
-- Session (5-hour) and weekly utilization tracking
-- Visual progress indicators with color-coded status
-- Automatic refresh with configurable polling
-- Rate limit warnings when throttled
-- Secure token storage using macOS Keychain
-- Native macOS design with light/dark mode support
+**Cost Dashboard:**
+- Spend grouped by your named API keys (your real automations, not just workspace IDs)
+- Spend by model with the authoritative billed amounts from Anthropic's Cost API
+- Selectable ranges: last 7 days, last 30 days, month to date
+- Friendly labels you can rename inline
 
-**Perfect for:**
-- Developers using Claude API
-- Claude Pro/Team subscribers
-- Anyone who wants to monitor their AI usage
-
-ClaudeMeter reads your usage data directly from the Anthropic API, giving you accurate, real-time information about your consumption. The clean, minimal interface stays out of your way while keeping you informed.
+**Live Rate-Limit Gauge:**
+- Session (5h) and weekly (7d) utilization in the menu bar
+- Countdown to reset on both windows
+- Throttle warning when you're being rate limited
+- One-time setup: extract your Claude Code OAuth token via a Terminal command (Tokenly copies it to your clipboard), paste it in. Stored in your app's Keychain from then on.
 
 **Privacy First:**
-Your API token is stored securely in the macOS Keychain and never leaves your device. ClaudeMeter only communicates with Anthropic's official API endpoints.
+Your credentials are stored in the macOS Keychain and never leave your device. Tokenly only communicates with Anthropic's official API endpoints. No analytics, no telemetry, no third parties.
+
+**Designed for:**
+- Developers running automations against the Anthropic API
+- Teams trying to bring cost down without throttling output
+- Anyone who has ever wondered "where is all this Sonnet spend coming from?"
 
 ## What's New in Version 1.0.0
 - Initial release
-- Menu bar usage display
-- Session and weekly tracking
+- Menu bar rate-limit gauge (5h + 7d)
+- Cost dashboard grouped by API key and model
+- Cache Advisor — the first per-key prompt-cache efficiency analyzer for the Anthropic API
 - Secure Keychain storage
-- Rate limit detection
 
 ## Support URL
-https://github.com/bnbliss/ClaudeMeter/issues
+https://github.com/bnbliss/tokenly/issues
 
 ## Marketing URL (optional)
-https://github.com/bnbliss/ClaudeMeter
+https://github.com/bnbliss/tokenly
 
 ## Privacy Policy URL
-https://github.com/bnbliss/ClaudeMeter/blob/main/PRIVACY.md
+https://github.com/bnbliss/tokenly/blob/main/PRIVACY.md
 
 ## Age Rating
 4+ (No objectionable content)
@@ -62,7 +65,7 @@ Free
 
 ## Screenshot Captions
 
-1. **Menu Bar View**: "Monitor Claude usage at a glance from your menu bar"
-2. **Usage Details**: "Track session and weekly utilization with visual indicators"
-3. **Setup Screen**: "Simple one-time setup with your API token"
-4. **Rate Limited**: "Get notified when you're rate limited"
+1. **Menu Bar View**: "See your Anthropic rate-limit headroom at a glance"
+2. **Cost Dashboard**: "Spend broken down by your named API keys, not just workspace IDs"
+3. **Cache Advisor**: "Find the prompts you should be caching — and how much it would save"
+4. **Rate Limited**: "Get warned the moment a session hits the wall"
